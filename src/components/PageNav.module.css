@@ -1,18 +1,24 @@
 .nav {
+  position: relative;
+  z-index: 1000;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 2rem;
 }
 
 .nav ul {
   list-style: none;
   display: flex;
   align-items: center;
-  gap: 4rem;
+  gap: clamp(1.2rem, 3vw, 4rem);
 }
 
 .nav a:link,
 .nav a:visited {
+  min-height: 4.4rem;
+  display: inline-flex;
+  align-items: center;
   text-decoration: none;
   color: var(--color-light--2);
   text-transform: uppercase;
@@ -20,7 +26,6 @@
   font-weight: 600;
 }
 
-/* CSS Modules feature */
 .nav a:global(.active) {
   color: var(--color-brand--2);
 }
@@ -31,4 +36,98 @@ a.ctaLink:visited {
   color: var(--color-dark--0);
   padding: 0.8rem 2rem;
   border-radius: 7px;
+}
+
+.menuButton {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .menuButton {
+    position: relative;
+    width: 4.4rem;
+    height: 4.4rem;
+    display: block;
+    border: 1px solid var(--color-light--1);
+    border-radius: 7px;
+    background-color: var(--color-dark--1);
+    color: var(--color-light--2);
+    cursor: pointer;
+  }
+
+  .menuButton span {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: block;
+    width: 2.2rem;
+    height: 2px;
+    border-radius: 2px;
+    background-color: currentColor;
+    transition: transform 0.2s, opacity 0.2s;
+  }
+
+  .menuButton span:first-child {
+    transform: translate(-50%, -50%) translateY(-0.8rem);
+  }
+
+  .menuButton span:nth-child(2) {
+    transform: translate(-50%, -50%);
+  }
+
+  .menuButton span:last-child {
+    transform: translate(-50%, -50%) translateY(0.8rem);
+  }
+
+  .menuButton[aria-expanded="true"] span:first-child {
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+
+  .menuButton[aria-expanded="true"] span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .menuButton[aria-expanded="true"] span:last-child {
+    transform: translate(-50%, -50%) rotate(-45deg);
+  }
+
+  .menuButton:focus-visible,
+  .nav a:focus-visible {
+    outline: 2px solid var(--color-brand--2);
+    outline-offset: 3px;
+  }
+
+  .nav ul {
+    position: absolute;
+    top: calc(100% + 0.8rem);
+    right: 0;
+    left: 0;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.4rem;
+    padding: 1.2rem;
+    border: 1px solid var(--color-dark--2);
+    border-radius: 7px;
+    background-color: var(--color-dark--1);
+    box-shadow: 0 1rem 2.4rem rgb(0 0 0 / 25%);
+  }
+
+  .nav ul.menuOpen {
+    display: flex;
+  }
+
+  .nav a:link,
+  .nav a:visited {
+    width: 100%;
+    min-height: 4.4rem;
+    padding: 0.8rem 1.2rem;
+    font-size: 1.5rem;
+  }
+
+  a.ctaLink:link,
+  a.ctaLink:visited {
+    justify-content: center;
+    margin-top: 0.4rem;
+  }
 }

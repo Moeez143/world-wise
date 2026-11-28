@@ -24,3 +24,23 @@
   flex-direction: column;
   gap: 0.5rem;
 }
+
+
+.form {
+  max-width: 100%;
+}
+
+@media (max-width: 700px) {
+  .login {
+    margin: 0;
+    padding: 1.6rem;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .form {
+    width: min(100%, 48rem);
+    margin: clamp(3rem, 8vh, 8rem) auto;
+    padding: 2rem;
+  }
+}

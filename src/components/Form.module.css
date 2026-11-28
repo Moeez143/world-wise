@@ -42,3 +42,30 @@
   font-family: inherit;
   font-size: 1.2rem;
 }
+
+
+.form {
+  min-width: 0;
+}
+
+:global(.react-datepicker-popper) {
+  z-index: 1100;
+}
+
+@media (max-width: 700px), (max-width: 920px) and (orientation: portrait) {
+  .form {
+    padding: 1.6rem;
+    gap: 1.6rem;
+  }
+
+  .buttons {
+    gap: 1rem;
+  }
+
+  .buttons button {
+    min-height: 4.4rem;
+  }
+}
+.row:first-child input {
+  padding-right: 5rem;
+}

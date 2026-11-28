@@ -33,3 +33,16 @@
   color: var(--color-dark--1);
   box-shadow: 0 0.4rem 1.2rem rgba(36, 42, 46, 0.16);
 }
+
+
+@media (max-width: 700px), (max-width: 920px) and (orientation: portrait) {
+  .btn {
+    min-height: 4.4rem;
+  }
+
+  .position {
+    bottom: 2rem;
+    max-width: calc(100% - 3.2rem);
+    white-space: nowrap;
+  }
+}

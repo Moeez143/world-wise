@@ -1,69 +1,45 @@
-import {
-  createContext,
-  useState,
-  useEffect,
-  useContext,
-  useReducer,
-  useCallback,
-} from "react";
+import { createContext, useCallback, useContext, useReducer } from "react";
+import sampleData from "../../data/cities.json";
 
-const BASE_URL_DATA =
-  "https://my-json-server.typicode.com/Moeez143/world-wise-api";
-
+const STORAGE_KEY = "worldwise:cities";
 const CitiesContext = createContext();
 
-const initialState = {
-  cities: [],
-  isLoading: false,
-  currentCity: {},
-  error: "",
-};
+function initialState() {
+  let cities = sampleData.cities;
+
+  try {
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    if (stored !== null) {
+      const parsed = JSON.parse(stored);
+      if (Array.isArray(parsed)) cities = parsed;
+    }
+  } catch {
+    // The bundled sample cities remain available if storage is unavailable.
+  }
+
+  return { cities, isLoading: false, currentCity: {}, error: "" };
+}
 
 function reducer(state, action) {
   switch (action.type) {
-    case "loading":
-      return {
-        ...state,
-        isLoading: true,
-      };
-
-    case "cities/loaded":
-      return {
-        ...state,
-        isLoading: false,
-        cities: action.payload,
-      };
-
     case "city/loaded":
-      return {
-        ...state,
-        isLoading: false,
-        currentCity: action.payload,
-      };
-
+      return { ...state, currentCity: action.payload, error: "" };
     case "city/created":
       return {
         ...state,
-        isLoading: false,
         cities: [...state.cities, action.payload],
         currentCity: action.payload,
+        error: "",
       };
-
     case "city/deleted":
       return {
         ...state,
-        isLoading: false,
         cities: state.cities.filter((city) => city.id !== action.payload),
         currentCity: {},
+        error: "",
       };
-
     case "rejected":
-      return {
-        ...state,
-        isLoading: false,
-        error: action.payload,
-      };
-
+      return { ...state, error: action.payload };
     default:
       throw new Error("Unknown action type");
   }
@@ -72,84 +48,43 @@ function reducer(state, action) {
 function CitiesProvider({ children }) {
   const [{ cities, isLoading, currentCity, error }, dispatch] = useReducer(
     reducer,
+    undefined,
     initialState
   );
 
-  // const [cities, setCities] = useState([]);
-  // const [isLoading, setIsLoading] = useState(false);
-  // const [currentCity, setCurrentCity] = useState({});
-
-  useEffect(function () {
-    async function fetchCities() {
-      dispatch({ type: "loading" });
-
-      try {
-        const res = await fetch(`${BASE_URL_DATA}/cities`);
-        const data = await res.json();
-        dispatch({ type: "cities/loaded", payload: data });
-      } catch (err) {
-        dispatch({
-          type: "rejected",
-          payload: "Something went wrong in Loading Cities",
-        });
-      }
-    }
-
-    fetchCities();
-  }, []);
-
   const getCity = useCallback(
-    async function getCity(id) {
-      if (Number(id) === currentCity.id) return;
+    (id) => {
+      if (String(id) === String(currentCity.id)) return;
 
-      dispatch({ type: "loading" });
-
-      try {
-        const res = await fetch(`${BASE_URL_DATA}/cities/${id}`);
-        const data = await res.json();
-        dispatch({ type: "city/loaded", payload: data });
-      } catch (err) {
-        dispatch({
-          type: "rejected",
-          payload: "Error on getting single city data",
-        });
-      }
+      const city = cities.find((item) => String(item.id) === String(id));
+      if (city) dispatch({ type: "city/loaded", payload: city });
+      else dispatch({ type: "rejected", payload: "City not found" });
     },
-    [currentCity.id]
+    [cities, currentCity.id]
   );
 
-  async function createCity(newCity) {
-    dispatch({ type: "loading" });
-
+  function createCity(newCity) {
     try {
-      const res = await fetch(`${BASE_URL_DATA}/cities`, {
-        method: "POST",
-        body: JSON.stringify(newCity),
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-      const data = await res.json();
-      dispatch({ type: "city/created", payload: data });
-    } catch (err) {
-      dispatch({ type: "rejected", payload: "Error on creating city" });
+      const city = { ...newCity, id: crypto.randomUUID() };
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify([...cities, city]));
+      dispatch({ type: "city/created", payload: city });
+      return true;
+    } catch {
+      dispatch({ type: "rejected", payload: "Could not save this city. Please try again." });
+      return false;
     }
   }
 
-  async function deleteCity(id) {
-    dispatch({ type: "loading" });
+  function deleteCity(id) {
+    const remaining = cities.filter((city) => city.id !== id);
 
     try {
-      await fetch(`${BASE_URL_DATA}/cities/${id}`, {
-        method: "DELETE",
-      });
-
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(remaining));
       dispatch({ type: "city/deleted", payload: id });
-    } catch (err) {
-      dispatch({
-        type: "rejected",
-        payload: "Error on deleting the single city",
-      });
+      return true;
+    } catch {
+      dispatch({ type: "rejected", payload: "Could not delete this city. Please try again." });
+      return false;
     }
   }
 
@@ -173,7 +108,7 @@ function CitiesProvider({ children }) {
 function useCities() {
   const context = useContext(CitiesContext);
   if (context === undefined)
-    throw new Error("Cities Context uesd outsite the cities provider");
+    throw new Error("Cities Context used outside the CitiesProvider");
   return context;
 }
 

@@ -25,7 +25,7 @@ const BASE_URL = "https://api.bigdatacloud.net/data/reverse-geocode-client";
 
 function Form() {
   const [lat, lng] = useUrlPosition();
-  const {createCity, isLoading } = useCities();
+  const { createCity, isLoading, error } = useCities();
 
   const [cityName, setCityName] = useState("");
   const [country, setCountry] = useState("");
@@ -35,6 +35,12 @@ function Form() {
   const [emoji, setEmoji] = useState("");
   const [geoCodingError, setGeoCodingError] = useState("");
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 700px), (max-width: 920px) and (orientation: portrait)").matches) {
+      window.scrollTo(0, 0);
+    }
+  }, [lat, lng]);
 
   useEffect(
     function () {
@@ -48,7 +54,6 @@ function Form() {
             `${BASE_URL}?latitude=${lat}&longitude=${lng}`
           );
           const data = await res.json();
-          console.log(data);
 
           if (!data.countryCode)
             throw new Error(
@@ -69,21 +74,20 @@ function Form() {
     [lat, lng]
   );
 
-  async function handleSubmit(e) {
+  function handleSubmit(e) {
     e.preventDefault();
 
-    if(!cityName || !date) return;
+    if (!cityName || !date) return;
 
     const newCity = {
       cityName,
       country,
       emoji,
-      date,
+      date: date.toISOString(),
       notes,
-      position: {lat,lng},
-    }
-    await createCity(newCity);
-    navigate("/app/cities");
+      position: { lat: Number(lat), lng: Number(lng) },
+    };
+    if (createCity(newCity)) navigate("/app/cities");
   }
 
   if (isLoadingGeocoding) return <Spinner />;
@@ -124,6 +128,7 @@ function Form() {
         />
       </div>
 
+      {error && <Message message={error} />}
       <div className={styles.buttons}>
         <Button type="primary">Add</Button>
         <BackButton />

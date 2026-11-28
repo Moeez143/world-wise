@@ -32,3 +32,43 @@
 .product section a {
   margin-top: 2rem;
 }
+
+
+.product section {
+  width: min(100%, 90rem);
+}
+
+@media (max-width: 820px) {
+  .product {
+    margin: 1.2rem;
+    padding: 2.4rem;
+    min-height: calc(100dvh - 2.4rem);
+  }
+
+  .product section {
+    margin: 4rem auto;
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+
+  .product img {
+    max-height: 34rem;
+    object-fit: cover;
+  }
+
+  .product h2 {
+    font-size: clamp(2.8rem, 6vw, 4rem);
+  }
+}
+
+@media (max-width: 600px) {
+  .product {
+    margin: 0;
+    padding: 1.6rem;
+    min-height: 100dvh;
+  }
+
+  .product section {
+    margin: 3rem auto;
+  }
+}

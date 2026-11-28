@@ -36,3 +36,17 @@
 :global(.leaflet-popup-content-wrapper) {
   border-left: 5px solid var(--color-brand--2);
 }
+
+
+.mapContainer {
+  min-width: 0;
+}
+
+@media (max-width: 700px), (max-width: 920px) and (orientation: portrait) {
+  .mapContainer {
+    flex: 1 0 clamp(30rem, 48dvh, 48rem);
+    width: 100%;
+    height: auto;
+    min-height: 30rem;
+  }
+}

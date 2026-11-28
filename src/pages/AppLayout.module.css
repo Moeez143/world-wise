@@ -1,7 +1,21 @@
 .app {
   height: 100vh;
+  height: 100dvh;
   padding: 2.4rem;
   overscroll-behavior-y: none;
   display: flex;
   position: relative;
+}
+
+@media (max-width: 700px), (max-width: 920px) and (orientation: portrait) {
+  .app {
+    padding: 0;
+    flex-direction: column;
+    overscroll-behavior-y: auto;
+  }
+}
+@media (min-width: 701px) and (max-width: 920px) and (orientation: landscape) and (max-height: 600px) {
+  .app {
+    padding: 1.2rem;
+  }
 }

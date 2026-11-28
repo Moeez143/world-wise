@@ -74,6 +74,7 @@ function Map() {
         ))}
 
         <ChangePosition position={mapPosition} />
+        <ResizeMap />
         <DetectClick />
       </MapContainer>
     </div>
@@ -83,6 +84,18 @@ function Map() {
 function ChangePosition({ position }) {
   const map = useMap();
   map.setView(position);
+
+  return null;
+}
+
+function ResizeMap() {
+  const map = useMap();
+
+  useEffect(() => {
+    const observer = new ResizeObserver(() => map.invalidateSize({ pan: false }));
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
+  }, [map]);
 
   return null;
 }

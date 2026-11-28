@@ -45,3 +45,17 @@
   font-size: 1.6rem;
   color: var(--color-brand--1);
 }
+
+
+.city {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px), (max-width: 920px) and (orientation: portrait) {
+  .city {
+    max-height: none;
+    overflow: visible;
+    padding: 1.6rem;
+  }
+}
